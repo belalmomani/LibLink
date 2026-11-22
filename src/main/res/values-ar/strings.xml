@@ -678,7 +678,7 @@
     <string name="acc_remove_title">إزالة الحساب؟</string>
     <string name="acc_remove_text">سيُحذف Token الحساب %1$s من هذا التطبيق. لا يتغير شيء على GitHub.</string>
     <string name="acc_add_title">إضافة حساب</string>
-    <string name="acc_add_note">الصق Personal Access Token للحساب الآخر. يُقرأ اسم المستخدم من GitHub تلقائيًا. يُحفظ الـ Token على هذا الجهاز فقط.</string>
+    <string name="acc_add_note">GitHub لا يسمح بتسجيل الدخول بالإيميل وكلمة السر داخل التطبيقات. لكل حساب أنشئ مرة واحدة Token (رمز) من إعدادات ذلك الحساب في GitHub (Settings ← Developer settings ← Personal access tokens) والصقه هنا. يُقرأ اسم الحساب وإيميله تلقائيًا، وكرّر ذلك لأي عدد من الحسابات. يُحفظ على هذا الجهاز فقط.</string>
     <string name="acc_add_hint">يتحقق من الـ Token مع GitHub ثم يضيف الحساب. لا يغيّر الحساب النشط إلا إن لم يكن هناك حساب نشط.</string>
     <string name="acc_add_btn">إضافة الحساب</string>
     <string name="acc_added">تمت إضافة الحساب %1$s.</string>

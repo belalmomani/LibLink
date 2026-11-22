@@ -77,29 +77,21 @@ fun AccountsScreen(repo: ProjectRepository, onBack: () -> Unit, onRepos: (String
                     label = { Text(stringResource(R.string.github_token)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.git_name)) }, singleLine = true)
-                OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.git_email)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                 Text(stringResource(R.string.acc_add_hint), style = MaterialTheme.typography.bodySmall)
                 Button(enabled = !busy && token.isNotBlank(), onClick = {
                     busy = true; msg = ""
                     scope.launch {
                         try {
                             val t = token.trim()
-                            val login = GitHubApi(t).login()
+                            val pr = GitHubApi(t).profile()
+                            val login = pr.login
                             if (login.isBlank()) throw IllegalStateException("empty login")
-                            repo.addAccount(Credentials(
-                                login, t,
-                                name.trim().ifBlank { login },
-                                email.trim().ifBlank { "$login@users.noreply.github.com" }
-                            ))
+                            repo.addAccount(Credentials(login, t, pr.name, pr.email))
                             val cur = repo.credentials()
                             // أول حساب يصبح نشطًا، وإعادة إضافة الحساب النشط تحدّث الـ Token
                             if (cur.token.isBlank() || cur.user.equals(login, true)) repo.switchAccount(login)
-                            token = ""; name = ""; email = ""
-                            msg = ctx.getString(R.string.acc_added, login)
+                            token = ""
+                            msg = ctx.getString(R.string.acc_added, login) + " — " + pr.email
                             tick++
                         } catch (e: Exception) { msg = ghError(ctx, e) }
                         busy = false

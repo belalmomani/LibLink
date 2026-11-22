@@ -678,7 +678,7 @@
     <string name="acc_remove_title">Remove account?</string>
     <string name="acc_remove_text">The token of %1$s will be deleted from this app. Nothing changes on GitHub.</string>
     <string name="acc_add_title">Add an account</string>
-    <string name="acc_add_note">Paste a Personal Access Token of the other account. The username is read from GitHub automatically. The token is stored on this device only.</string>
+    <string name="acc_add_note">GitHub doesn\'t allow signing in with email and password inside apps. For each account, create a one-time token in that account\'s GitHub settings (Settings → Developer settings → Personal access tokens) and paste it here. The account name and email are read automatically. Repeat for as many accounts as you like. Stored on this device only.</string>
     <string name="acc_add_hint">Checks the token with GitHub and adds the account. Does not change the active account unless none is set.</string>
     <string name="acc_add_btn">Add account</string>
     <string name="acc_added">Account %1$s added.</string>

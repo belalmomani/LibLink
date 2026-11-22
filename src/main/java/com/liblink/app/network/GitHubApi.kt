@@ -94,6 +94,23 @@ class GitHubApi(private val token: String) {
         getJson("https://api.github.com/user").optString("login")
     }
 
+    // بيانات الحساب صاحب الـ Token: الاسم والإيميل تُقرأ تلقائيًا (الإيميل الأساسي إن سمحت صلاحية Token، وإلا العام، وإلا عنوان GitHub الخاص)
+    data class Profile(val login: String, val name: String, val email: String)
+
+    suspend fun profile(): Profile = withContext(Dispatchers.IO) {
+        val u = getJson("https://api.github.com/user")
+        val login = u.optString("login")
+        var email = u.optString("email").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        if (email.isBlank()) {
+            try {
+                val arr = getArray("https://api.github.com/user/emails")
+                for (i in 0 until arr.length()) { val e = arr.getJSONObject(i); if (e.optBoolean("primary") && e.optBoolean("verified")) { email = e.optString("email"); break } }
+            } catch (_: Exception) { /* بدون صلاحية user:email */ }
+        }
+        if (email.isBlank()) email = u.optLong("id").toString() + "+" + login + "@users.noreply.github.com"
+        Profile(login, u.optString("name").takeIf { it.isNotBlank() && it != "null" } ?: login, email)
+    }
+
     // كل المستودعات التي يصل إليها هذا الحساب (قراءة فقط، بترقيم الصفحات حتى 1000 مستودع)
     suspend fun repos(): List<RepoItem> = withContext(Dispatchers.IO) {
         val out = ArrayList<RepoItem>()
