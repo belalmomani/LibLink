@@ -1,6 +1,8 @@
 package com.liblink.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,6 +58,7 @@ fun AccountsScreen(repo: ProjectRepository, onBack: () -> Unit, onRepos: (String
             accounts.forEach { a ->
                 val isActive = a.user.equals(active, true)
                 StepCard(a.user + if (isActive) "  ●  " + stringResource(R.string.acc_active) else "") {
+                    if (a.authorEmail.isNotBlank()) Text(a.authorEmail, style = MaterialTheme.typography.bodySmall)
                     Text(stringResource(R.string.acc_repos_hint), style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = { onRepos(a.user) }) { Text(stringResource(R.string.acc_repos_btn)) }
                     if (!isActive) {
@@ -169,38 +172,67 @@ fun AccountReposScreen(repo: ProjectRepository, user: String, onBack: () -> Unit
     }
 }
 
-// مستودعات كل الحسابات معًا في قائمة واحدة (قراءة فقط) مع بحث وتصفية بالحساب
+// شارة الحساب (الاسم والإيميل) فوق كل مستودع
+@Composable
+private fun AccountBadge(a: Credentials) {
+    Text("\uD83D\uDC64 " + a.user + if (a.authorEmail.isNotBlank()) "  ·  " + a.authorEmail else "",
+        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 3.dp))
+}
+
+@Composable
+private fun AllRepoCard(a: Credentials, r: GitHubApi.RepoItem, onClone: () -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AccountBadge(a)
+            Text(r.fullName, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(if (r.isPrivate) R.string.acc_private else R.string.acc_public),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            if (r.description.isNotBlank()) Text(r.description, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.acc_clone_hint), style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onClone) { Text(stringResource(R.string.acc_clone_btn)) }
+        }
+    }
+}
+
+// مستودعات كل الحسابات معًا (قراءة فقط): فوق كل مستودع حسابه وإيميله، مع تجميع حسب الحساب وبحث وتصفية
 @Composable
 fun AllReposScreen(repo: ProjectRepository, onBack: () -> Unit, onClone: (user: String, url: String, name: String) -> Unit) {
     val ctx = LocalContext.current
     val accounts = remember { repo.accounts() }
-    var items by remember { mutableStateOf<List<Pair<String, GitHubApi.RepoItem>>?>(null) }
+    var items by remember { mutableStateOf<List<Pair<Credentials, GitHubApi.RepoItem>>?>(null) }
     var errors by remember { mutableStateOf<List<String>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var only by remember { mutableStateOf<String?>(null) }
+    var grouped by remember { mutableStateOf(true) }
+    var tick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(tick) {
+        items = null
         val errs = ArrayList<String>()
         val all = coroutineScope {
             accounts.map { a ->
                 async {
-                    try { GitHubApi(a.token).repos().map { a.user to it } }
+                    try { GitHubApi(a.token).repos().map { a to it } }
                     catch (e: Exception) { synchronized(errs) { errs.add(a.user + ": " + ghError(ctx, e)) }; emptyList() }
                 }
             }.awaitAll().flatten()
         }
         errors = errs
-        items = all.sortedByDescending { it.second.updatedAt }
+        items = all
     }
     val shown = remember(items, query, only) {
         items.orEmpty().filter {
-            (only == null || it.first == only) && (query.isBlank() || it.second.fullName.contains(query.trim(), true))
+            (only == null || it.first.user == only) && (query.isBlank() || it.second.fullName.contains(query.trim(), true))
         }
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { AppBar(stringResource(R.string.acc_all_title), onBack) }
+        topBar = { AppBar(stringResource(R.string.acc_all_title), onBack, actions = {
+            TextButton({ tick++ }) { Text(stringResource(R.string.acc_refresh)) }
+        }) }
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
@@ -211,22 +243,31 @@ fun AllReposScreen(repo: ProjectRepository, onBack: () -> Unit, onClone: (user: 
                     FilterChip(selected = only == a.user, onClick = { only = if (only == a.user) null else a.user }, label = { Text(a.user) })
                 }
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.acc_group), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                Switch(grouped, { grouped = it })
+            }
             if (items == null) {
                 Text(stringResource(R.string.acc_loading)); Busy(true)
             } else {
                 errors.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text(stringResource(R.string.acc_repos_count, shown.size), style = MaterialTheme.typography.bodySmall)
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(shown, key = { it.first + "/" + it.second.fullName }) { (user, r) ->
-                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(r.fullName, style = MaterialTheme.typography.titleMedium)
-                                Text(user + " · " + stringResource(if (r.isPrivate) R.string.acc_private else R.string.acc_public),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                                if (r.description.isNotBlank()) Text(r.description, style = MaterialTheme.typography.bodySmall)
-                                Text(stringResource(R.string.acc_clone_hint), style = MaterialTheme.typography.bodySmall)
-                                Button(onClick = { onClone(user, r.cloneUrl, r.name) }) { Text(stringResource(R.string.acc_clone_btn)) }
+                    if (grouped) {
+                        accounts.filter { a -> shown.any { it.first.user == a.user } }.forEach { a ->
+                            val mine = shown.filter { it.first.user == a.user }.sortedByDescending { it.second.updatedAt }
+                            item(key = "h-" + a.user) {
+                                Text("\uD83D\uDC64 " + a.user + (if (a.authorEmail.isNotBlank()) "  ·  " + a.authorEmail else "") + "  (" + mine.size + ")",
+                                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(top = 10.dp))
                             }
+                            items(mine, key = { a.user + "/" + it.second.fullName }) { (u, r) ->
+                                AllRepoCard(u, r) { onClone(u.user, r.cloneUrl, r.name) }
+                            }
+                        }
+                    } else {
+                        items(shown.sortedByDescending { it.second.updatedAt }, key = { it.first.user + "/" + it.second.fullName }) { (u, r) ->
+                            AllRepoCard(u, r) { onClone(u.user, r.cloneUrl, r.name) }
                         }
                     }
                 }

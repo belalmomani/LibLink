@@ -35,6 +35,7 @@ sealed interface Screen {
     data class Doctor(val id: String) : Screen
     data class Releases(val id: String) : Screen
     data class Deps(val id: String) : Screen
+    data class Actions(val id: String) : Screen
     object CloudProjects : Screen
 }
 
@@ -95,6 +96,7 @@ fun LibLinkRoot(
             is Screen.Doctor -> Screen.Project(s.id)
             is Screen.Releases -> Screen.Build(s.id)
             is Screen.Deps -> Screen.Project(s.id)
+            is Screen.Actions -> Screen.Project(s.id)
             is Screen.Trash -> s.from
             is Screen.Accounts -> Screen.Settings
             is Screen.AccountRepos -> Screen.Accounts
@@ -141,6 +143,7 @@ fun LibLinkRoot(
                 onBuild = { screen = Screen.Build(s.id) },
                 onDoctor = { screen = Screen.Doctor(s.id) },
                 onDeps = { screen = Screen.Deps(s.id) },
+                onActions = { screen = Screen.Actions(s.id) },
                 onRemoved = { version++; screen = Screen.Home })
         }
         is Screen.Files -> {
@@ -163,6 +166,11 @@ fun LibLinkRoot(
         Screen.CloudProjects -> CloudProjectsScreen(repo,
             onBack = { screen = Screen.Home },
             onClone = { url, name -> screen = Screen.Add(url, name) })
+        is Screen.Actions -> {
+            val p = repo.find(s.id)
+            if (p == null) screen = Screen.Home
+            else ActionsScreen(p, repo, onBack = { screen = Screen.Project(s.id) })
+        }
         is Screen.Deps -> {
             val p = repo.find(s.id)
             if (p == null) screen = Screen.Home

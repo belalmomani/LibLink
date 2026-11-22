@@ -288,6 +288,65 @@ class GitHubApi(private val token: String) {
         return if (kept.isEmpty()) tail.toList() else kept.toList()
     }
 
+    // ---------- إدارة Actions ----------
+
+    data class Workflow(val id: Long, val name: String, val path: String, val state: String)
+
+    suspend fun workflows(owner: String, repo: String): List<Workflow> = withContext(Dispatchers.IO) {
+        val arr = getJson("https://api.github.com/repos/$owner/$repo/actions/workflows?per_page=100").optJSONArray("workflows")
+            ?: return@withContext emptyList()
+        (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Workflow(o.getLong("id"), o.optString("name"), o.optString("path"), o.optString("state"))
+        }
+    }
+
+    // طلب بدون جسم يرجع رمز الاستجابة
+    private fun send(url: String, method: String): Int {
+        val c = open(url, method)
+        try {
+            if (method == "POST" || method == "PUT") {
+                c.doOutput = true
+                c.setRequestProperty("Content-Length", "0")
+            }
+            check(c)
+            return c.responseCode
+        } finally { c.disconnect() }
+    }
+
+    suspend fun setWorkflowEnabled(owner: String, repo: String, id: Long, enabled: Boolean) = withContext(Dispatchers.IO) {
+        send("https://api.github.com/repos/$owner/$repo/actions/workflows/$id/" + if (enabled) "enable" else "disable", "PUT"); Unit
+    }
+
+    // آخر التشغيلات لكل الـ workflows. status اختياري (completed / in_progress / queued)
+    suspend fun repoRuns(owner: String, repo: String, perPage: Int = 30, page: Int = 1, status: String? = null): List<Run> = withContext(Dispatchers.IO) {
+        val q = "per_page=$perPage&page=$page" + (if (status != null) "&status=$status" else "")
+        val arr = getJson("https://api.github.com/repos/$owner/$repo/actions/runs?$q").optJSONArray("workflow_runs")
+            ?: return@withContext emptyList()
+        (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Run(
+                o.getLong("id"), o.optInt("run_number"), o.optString("status"),
+                if (o.isNull("conclusion")) null else o.optString("conclusion"),
+                o.optString("html_url"), o.optString("head_branch"), o.optString("created_at"),
+                o.optString("head_sha"),
+                o.optString("name") + " · " + (o.optJSONObject("head_commit")?.optString("message")?.lineSequence()?.firstOrNull().orEmpty())
+            )
+        }
+    }
+
+    suspend fun rerun(owner: String, repo: String, runId: Long, failedOnly: Boolean) = withContext(Dispatchers.IO) {
+        send("https://api.github.com/repos/$owner/$repo/actions/runs/$runId/" + if (failedOnly) "rerun-failed-jobs" else "rerun", "POST"); Unit
+    }
+
+    suspend fun cancelRun(owner: String, repo: String, runId: Long) = withContext(Dispatchers.IO) {
+        send("https://api.github.com/repos/$owner/$repo/actions/runs/$runId/cancel", "POST"); Unit
+    }
+
+    suspend fun deleteRun(owner: String, repo: String, runId: Long) = withContext(Dispatchers.IO) {
+        send("https://api.github.com/repos/$owner/$repo/actions/runs/$runId", "DELETE"); Unit
+    }
+
     companion object {
         // https://github.com/user/repo.git أو git@github.com:user/repo.git ← (user, repo)
         fun parse(url: String): Pair<String, String>? {
