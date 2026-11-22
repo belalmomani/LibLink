@@ -113,7 +113,11 @@ fun LibLinkRoot(
             cloudCount = cloudCount,
             onCloud = { screen = Screen.CloudProjects },
             onOpen = { screen = Screen.Project(it) },
-            onSettings = { screen = Screen.Settings }
+            onSettings = { screen = Screen.Settings },
+            accounts = remember(version) { repo.accounts() },
+            activeUser = remember(version) { repo.credentials().user },
+            onSwitchAccount = { u -> if (repo.switchAccount(u)) version++ },
+            onAccounts = { screen = Screen.Accounts }
         )
         is Screen.Add -> AddProjectScreen(repo, s.url, s.name,
             onBack = { screen = Screen.Home },

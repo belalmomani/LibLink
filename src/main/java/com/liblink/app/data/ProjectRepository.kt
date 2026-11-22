@@ -207,6 +207,10 @@ class ProjectRepository(context: Context) {
         return list
     }
 
+    // Token الحساب صاحب المستودع (للتعامل مع عدة حسابات)، وإلا Token الحساب النشط
+    fun tokenForOwner(owner: String): String =
+        accounts().firstOrNull { it.user.equals(owner, true) && it.token.isNotBlank() }?.token ?: credentials().token
+
     fun addAccount(c: Credentials) = saveAccounts(accounts().filterNot { it.user.equals(c.user, true) } + c)
 
     fun removeAccount(user: String) = saveAccounts(accounts().filterNot { it.user.equals(user, true) })

@@ -739,4 +739,6 @@
     <string name="act_del_result">حُذف %1$d، وفشل %2$d.</string>
     <string name="acc_group">تجميع حسب الحساب</string>
     <string name="acc_refresh">تحديث</string>
+    <string name="acc_bar_active">الحساب النشط: %1$s</string>
+    <string name="acc_bar_manage">إدارة</string>
 </resources>
