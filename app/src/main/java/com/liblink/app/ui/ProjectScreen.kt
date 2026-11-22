@@ -52,6 +52,7 @@ fun ProjectScreen(
     onBuild: () -> Unit,
     onDoctor: () -> Unit,
     onDeps: () -> Unit,
+    onActions: () -> Unit,
     onRemoved: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -304,6 +305,7 @@ fun ProjectScreen(
                         if (remote.isBlank()) MenuItem(R.string.m_create_repo, R.string.h_create_repo) { showCreate = true }
                         MenuItem(R.string.m_doctor, R.string.h_doctor) { onDoctor() }
                         MenuItem(R.string.m_deps, R.string.h_deps) { onDeps() }
+                        MenuItem(R.string.m_actions, R.string.h_actions) { onActions() }
                         MenuItem(R.string.m_build_apk, R.string.h_build_apk) { onBuild() }
                         MenuItem(R.string.m_save_lib, R.string.h_save_lib) { saveToLibrary() }
                         MenuItem(R.string.m_diff, R.string.h_diff) {
@@ -377,6 +379,11 @@ fun ProjectScreen(
             }
             OutlinedButton(onClick = onDeps, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.deps_btn))
+            }
+            // إدارة Actions: النص الإرشادي فوق الزر
+            Text(stringResource(R.string.h_actions), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = onActions, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.m_actions))
             }
             Text(stringResource(R.string.steps_title), style = MaterialTheme.typography.titleLarge)
 

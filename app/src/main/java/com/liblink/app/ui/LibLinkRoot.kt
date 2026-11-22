@@ -23,6 +23,9 @@ sealed interface Screen {
     data class Add(val url: String = "", val name: String = "") : Screen
     data class Library(val share: String? = null) : Screen
     object Settings : Screen
+    object Accounts : Screen
+    object AllRepos : Screen
+    data class AccountRepos(val user: String) : Screen
     data class Trash(val from: Screen) : Screen
     data class Project(val id: String) : Screen
     data class Files(val id: String, val dir: String? = null) : Screen
@@ -32,6 +35,7 @@ sealed interface Screen {
     data class Doctor(val id: String) : Screen
     data class Releases(val id: String) : Screen
     data class Deps(val id: String) : Screen
+    data class Actions(val id: String) : Screen
     object CloudProjects : Screen
 }
 
@@ -92,7 +96,11 @@ fun LibLinkRoot(
             is Screen.Doctor -> Screen.Project(s.id)
             is Screen.Releases -> Screen.Build(s.id)
             is Screen.Deps -> Screen.Project(s.id)
+            is Screen.Actions -> Screen.Project(s.id)
             is Screen.Trash -> s.from
+            is Screen.Accounts -> Screen.Settings
+            is Screen.AccountRepos -> Screen.Accounts
+            is Screen.AllRepos -> Screen.Accounts
             else -> Screen.Home
         }
     }
@@ -115,7 +123,15 @@ fun LibLinkRoot(
             onBack = { screen = Screen.Home },
             onClone = { url, name -> screen = Screen.Add(url, name) })
         Screen.Settings -> SettingsScreen(repo, onBack = { screen = Screen.Home },
-            onTrash = { screen = Screen.Trash(Screen.Settings) })
+            onTrash = { screen = Screen.Trash(Screen.Settings) },
+            onAccounts = { screen = Screen.Accounts })
+        Screen.Accounts -> AccountsScreen(repo, onBack = { screen = Screen.Settings },
+            onRepos = { screen = Screen.AccountRepos(it) },
+            onAll = { screen = Screen.AllRepos })
+        Screen.AllRepos -> AllReposScreen(repo, onBack = { screen = Screen.Accounts },
+            onClone = { u, url, name -> repo.switchAccount(u); screen = Screen.Add(url, name) })
+        is Screen.AccountRepos -> AccountReposScreen(repo, s.user, onBack = { screen = Screen.Accounts },
+            onClone = { url, name -> repo.switchAccount(s.user); screen = Screen.Add(url, name) })
         is Screen.Trash -> TrashScreen(onBack = { screen = s.from })
         is Screen.Project -> {
             val p = repo.find(s.id)
@@ -127,6 +143,7 @@ fun LibLinkRoot(
                 onBuild = { screen = Screen.Build(s.id) },
                 onDoctor = { screen = Screen.Doctor(s.id) },
                 onDeps = { screen = Screen.Deps(s.id) },
+                onActions = { screen = Screen.Actions(s.id) },
                 onRemoved = { version++; screen = Screen.Home })
         }
         is Screen.Files -> {
@@ -149,6 +166,11 @@ fun LibLinkRoot(
         Screen.CloudProjects -> CloudProjectsScreen(repo,
             onBack = { screen = Screen.Home },
             onClone = { url, name -> screen = Screen.Add(url, name) })
+        is Screen.Actions -> {
+            val p = repo.find(s.id)
+            if (p == null) screen = Screen.Home
+            else ActionsScreen(p, repo, onBack = { screen = Screen.Project(s.id) })
+        }
         is Screen.Deps -> {
             val p = repo.find(s.id)
             if (p == null) screen = Screen.Home

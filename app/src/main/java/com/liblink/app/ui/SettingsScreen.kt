@@ -21,7 +21,7 @@ import com.liblink.app.data.Credentials
 import com.liblink.app.data.ProjectRepository
 
 @Composable
-fun SettingsScreen(repo: ProjectRepository, onBack: () -> Unit, onTrash: () -> Unit) {
+fun SettingsScreen(repo: ProjectRepository, onBack: () -> Unit, onTrash: () -> Unit, onAccounts: () -> Unit = {}) {
     val c = remember { repo.credentials() }
     var user by remember { mutableStateOf(c.user) }
     var token by remember { mutableStateOf(c.token) }
@@ -70,6 +70,10 @@ fun SettingsScreen(repo: ProjectRepository, onBack: () -> Unit, onTrash: () -> U
                     saved = true
                 }) { Text(stringResource(R.string.save)) }
                 if (saved) Text(stringResource(R.string.saved), color = MaterialTheme.colorScheme.primary)
+            }
+
+            StepCard(stringResource(R.string.acc_card_title), stringResource(R.string.acc_card_note)) {
+                OutlinedButton(onClick = onAccounts) { Text(stringResource(R.string.acc_manage)) }
             }
 
             StepCard(stringResource(R.string.trash_title), stringResource(R.string.trash_note)) {

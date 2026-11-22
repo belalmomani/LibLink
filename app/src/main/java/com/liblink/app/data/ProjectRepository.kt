@@ -178,4 +178,45 @@ class ProjectRepository(context: Context) {
             .putString("authorName", c.authorName).putString("authorEmail", c.authorEmail).apply()
         settingsChanged()
     }
+
+    // ---- عدة حسابات GitHub ----
+    // الحساب النشط يبقى في المفاتيح القديمة (user/token/...) فيعمل كل الكود الحالي دون أي تغيير.
+    // القائمة هنا تحفظ بقية الحسابات، والتبديل ينسخ بيانات الحساب المختار إلى المفاتيح النشطة.
+    private fun rawAccounts(): List<Credentials> {
+        val arr = JSONArray(prefs.getString("accounts", "[]"))
+        return (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Credentials(o.optString("user"), o.optString("token"), o.optString("authorName"), o.optString("authorEmail"))
+        }
+    }
+
+    private fun saveAccounts(list: List<Credentials>) {
+        val arr = JSONArray()
+        list.forEach {
+            arr.put(JSONObject().put("user", it.user).put("token", it.token)
+                .put("authorName", it.authorName).put("authorEmail", it.authorEmail))
+        }
+        prefs.edit().putString("accounts", arr.toString()).apply()
+    }
+
+    // كل الحسابات، ويدخل فيها الحساب النشط الحالي (حتى لو أُضيف قبل هذه الميزة)
+    fun accounts(): List<Credentials> {
+        val cur = credentials()
+        val list = rawAccounts().map { if (it.user.equals(cur.user, true) && cur.token.isNotBlank()) cur else it }.toMutableList()
+        if (cur.user.isNotBlank() && cur.token.isNotBlank() && list.none { it.user.equals(cur.user, true) }) list.add(0, cur)
+        return list
+    }
+
+    fun addAccount(c: Credentials) = saveAccounts(accounts().filterNot { it.user.equals(c.user, true) } + c)
+
+    fun removeAccount(user: String) = saveAccounts(accounts().filterNot { it.user.equals(user, true) })
+
+    // يجعل الحساب المختار هو النشط (لا يحذف شيئًا ولا يبدأ مزامنة)
+    fun switchAccount(user: String): Boolean {
+        val c = rawAccounts().firstOrNull { it.user.equals(user, true) }
+            ?: accounts().firstOrNull { it.user.equals(user, true) } ?: return false
+        prefs.edit().putString("user", c.user).putString("token", c.token)
+            .putString("authorName", c.authorName).putString("authorEmail", c.authorEmail).apply()
+        return true
+    }
 }
