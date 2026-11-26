@@ -1,0 +1,33 @@
+name: Play Release (AAB)
+# يبني حزمة AAB موقّعة بمفتاح الرفع (Upload key) لرفعها إلى Google Play. لا يلمس build.yml
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "ads أو noads (حسب اسم الـ flavor عندك)"
+        default: "ads"
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - name: Decode upload keystore
+        run: echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: Build AAB
+        env:
+          UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          F="${{ inputs.flavor }}"
+          TASK=":app:bundle$(echo ${F:0:1} | tr a-z A-Z)${F:1}Play"
+          gradle "$TASK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibLink-play-aab
+          path: app/build/outputs/bundle/**/*.aab

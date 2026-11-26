@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LibLink — Privacy Policy / سياسة الخصوصية</title><style>
+:root{--bg:#fff;--fg:#111827;--mut:#4b5563;--ac:#0e7490;--bd:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e5e7eb;--mut:#9ca3af;--ac:#22d3ee;--bd:#1f2937}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px}h2{font-size:20px;margin-top:32px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+a{color:var(--ac)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:8px;text-align:start;vertical-align:top}
+.mut{color:var(--mut);font-size:14px}.lang{display:flex;gap:8px;margin-bottom:16px}.lang a{border:1px solid var(--bd);border-radius:8px;padding:4px 12px;text-decoration:none}
+section[lang]{display:none}section:target{display:block}body:not(:has(section:target)) #en{display:block}
+</style></head><body><main>
+<div class="lang"><a href="#en">English</a><a href="#ar">العربية</a></div>
+
+<section id="en" lang="en">
+<h1>LibLink — Privacy Policy</h1>
+<p class="mut">Last updated: 2026-11-24 · Developer: PUT-YOUR-NAME-HERE · Contact: <a href="mailto:PUT-YOUR-EMAIL-HERE">PUT-YOUR-EMAIL-HERE</a></p>
+<p>LibLink ("the app") is a GitHub repository manager (Git operations, builds, releases, library of links). This policy explains what data the app handles. <strong>We do not run our own server and we do not sell your data.</strong> LibLink is an independent app and is not affiliated with, endorsed by or sponsored by GitHub, Inc. or Google LLC. "GitHub" is a trademark of GitHub, Inc.</p>
+
+<h2>1. Data stored only on your device</h2>
+<p>These items are kept in the app's private storage on your device and are never sent to us:</p>
+<ul>
+<li>Your GitHub username, your GitHub Personal Access Token, and the author name/email you use for commits.</li>
+<li>Project list, repository files you clone or create, build and release history, drafts, Library links and settings.</li>
+<li>Optionally, signing-key details you choose to remember for re-signing an APK.</li>
+</ul>
+<p>The token is protected by Android's app sandbox and is excluded from Android backups. Deleting the app's data or uninstalling the app removes all of it.</p>
+
+<h2>2. Data sent to GitHub (at your request)</h2>
+<p>When you pull, push, clone, start a build, download a build output or list repositories, the app sends your token and the requested content directly to GitHub (<code>github.com</code>, <code>api.github.com</code>) over HTTPS. GitHub processes it under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's Privacy Statement</a>. We never receive this data.</p>
+
+<h2>3. Optional cloud sync (Firebase / Google)</h2>
+<p>If — and only if — you create an account inside the app (Settings → Cloud sync), the app uses Google Firebase Authentication and Cloud Firestore to keep your devices in sync. Stored for your account: your email address, a user ID, your password (handled and hashed by Firebase; we cannot read it), your Library items, project names and repository URLs, and settings (GitHub username, commit author name/email, language). Your GitHub token is uploaded <strong>only if you switch on "sync token"</strong>, and it is encrypted on your device with a passphrase that is never sent anywhere. Firebase may process technical data such as IP address and installation identifiers to operate the service; see <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a>. Using the app without an account sends nothing to Firebase.</p>
+
+<h2>4. Advertising (versions with ads)</h2>
+<p>Some versions show banner ads from <strong>Start.io</strong>. The Start.io SDK may collect and use your Android advertising ID, IP address (and the approximate location derived from it), device and app information, and diagnostics, for advertising and analytics. The app asks whether you allow personalized ads; you can change your choice any time in Settings, and you can reset or delete your advertising ID in Android settings. See <a href="https://www.start.io/policy/privacy-policy/">Start.io's Privacy Policy</a>. The app contains no other advertising or analytics SDKs.</p>
+
+<h2>5. Permissions</h2>
+<ul>
+<li><b>Internet / network state</b> — to talk to GitHub, Firebase and the ad network.</li>
+<li><b>Notifications</b> — to tell you when a build finishes.</li>
+<li><b>Advertising ID</b> — used by the ad network (ad versions only).</li>
+</ul>
+<p>The app does not access your contacts, camera, microphone, location, SMS or call logs.</p>
+
+<h2>6. Retention and deletion</h2>
+<ul>
+<li><b>On-device data:</b> kept until you delete it or uninstall the app. Files you delete inside the app stay in an in-app recycle bin for 3 days.</li>
+<li><b>Cloud-sync data:</b> kept until you delete your account. <b>To delete: Settings → Cloud sync → "Delete account and cloud data"</b>, or request deletion at <a href="delete-account.html">the deletion page</a> without opening the app. We delete the account and its Firestore data; Google may keep short-lived backups for a limited period.</li>
+<li><b>GitHub and Start.io data</b> are held by those companies under their own policies.</li>
+</ul>
+
+<h2>7. Security</h2>
+<p>All network traffic uses HTTPS. Cloud access is limited by security rules so each user can only read and write their own data. No method of storage is perfectly secure; keep your device locked and use a token with the minimum scope (<code>repo</code>).</p>
+
+<h2>8. Children</h2>
+<p>The app is not directed to children under 13 (or the minimum age in your country) and we do not knowingly collect their data.</p>
+
+<h2>9. Your rights</h2>
+<p>Depending on where you live (for example GDPR in the EEA/UK), you may have the right to access, correct, delete, export or object to processing of your personal data. Use the in-app deletion, or write to <a href="mailto:PUT-YOUR-EMAIL-HERE">PUT-YOUR-EMAIL-HERE</a>.</p>
+
+<h2>10. Changes</h2>
+<p>If this policy changes we will update the date above and, for significant changes, notify you in the app.</p>
+</section>
+
+<section id="ar" lang="ar" dir="rtl">
+<h1>LibLink — سياسة الخصوصية</h1>
+<p class="mut">آخر تحديث: 2026-11-24 · المطوّر: PUT-YOUR-NAME-HERE · التواصل: <a href="mailto:PUT-YOUR-EMAIL-HERE">PUT-YOUR-EMAIL-HERE</a></p>
+<p>LibLink («التطبيق») مدير لمستودعات GitHub (عمليات Git والبناء والإصدارات ومكتبة روابط). توضّح هذه السياسة ما يتعامل معه التطبيق من بيانات. <strong>لا نملك خادمًا خاصًا ولا نبيع بياناتك.</strong> التطبيق مستقل وغير تابع لشركة GitHub, Inc. ولا لـ Google LLC ولا معتمد منهما. «GitHub» علامة تجارية لشركة GitHub, Inc.</p>
+
+<h2>١. بيانات تبقى على جهازك فقط</h2>
+<p>تُحفظ في التخزين الخاص بالتطبيق على جهازك ولا تُرسل إلينا أبدًا:</p>
+<ul>
+<li>اسم مستخدم GitHub ورمز الوصول الشخصي (Token) واسم/بريد المؤلف المستخدم في الـ commits.</li>
+<li>قائمة المشاريع وملفات المستودعات التي تستنسخها أو تنشئها وسجل البناء والإصدارات والمسودات وروابط المكتبة والإعدادات.</li>
+<li>اختياريًا: بيانات مفتاح التوقيع إن اخترت أن يتذكرها التطبيق لإعادة توقيع APK.</li>
+</ul>
+<p>الـ Token محمي بعزل تطبيقات أندرويد ومستثنى من النسخ الاحتياطي. حذف بيانات التطبيق أو إزالته يمسح كل ذلك.</p>
+
+<h2>٢. بيانات تُرسل إلى GitHub (بطلبك)</h2>
+<p>عند السحب أو الرفع أو الاستنساخ أو بدء بناء أو تنزيل ناتج بناء أو عرض المستودعات، يرسل التطبيق الـ Token والمحتوى المطلوب مباشرة إلى GitHub (<code>github.com</code> و<code>api.github.com</code>) عبر HTTPS. تعالجها GitHub وفق <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">بيان الخصوصية الخاص بها</a>. لا نستلم هذه البيانات.</p>
+
+<h2>٣. المزامنة السحابية الاختيارية (Firebase / Google)</h2>
+<p>إذا — وفقط إذا — أنشأت حسابًا داخل التطبيق (الإعدادات ← المزامنة السحابية)، يستخدم التطبيق Firebase Authentication وCloud Firestore من Google لمزامنة أجهزتك. يُحفظ لحسابك: بريدك الإلكتروني ومعرّف مستخدم وكلمة سرك (تعالجها Firebase مشفّرة ولا نستطيع قراءتها) وعناصر المكتبة وأسماء المشاريع وروابط المستودعات والإعدادات (اسم مستخدم GitHub واسم/بريد المؤلف واللغة). الـ Token يُرفع <strong>فقط إذا فعّلت «مزامنة الـ Token»</strong> ويُشفَّر على جهازك بعبارة مرور لا تُرسل إلى أي مكان. قد تعالج Firebase بيانات تقنية مثل عنوان IP ومعرّفات التثبيت لتشغيل الخدمة، انظر <a href="https://firebase.google.com/support/privacy">معلومات خصوصية Firebase</a>. استخدام التطبيق دون حساب لا يرسل شيئًا إلى Firebase.</p>
+
+<h2>٤. الإعلانات (الإصدارات التي تحوي إعلانات)</h2>
+<p>تعرض بعض الإصدارات إعلانات بانر من <strong>Start.io</strong>. قد تجمع حزمة Start.io وتستخدم معرّف الإعلانات في أندرويد وعنوان IP (والموقع التقريبي المستنتج منه) ومعلومات الجهاز والتطبيق وبيانات تشخيصية لأغراض الإعلان والتحليلات. يسألك التطبيق إن كنت تسمح بالإعلانات المخصّصة، ويمكنك تغيير اختيارك في أي وقت من الإعدادات، كما يمكنك إعادة ضبط معرّف الإعلانات أو حذفه من إعدادات أندرويد. انظر <a href="https://www.start.io/policy/privacy-policy/">سياسة خصوصية Start.io</a>. لا يحتوي التطبيق على أي حزم إعلانات أو تحليلات أخرى.</p>
+
+<h2>٥. الصلاحيات</h2>
+<ul>
+<li><b>الإنترنت وحالة الشبكة</b> — للاتصال بـ GitHub وFirebase وشبكة الإعلانات.</li>
+<li><b>الإشعارات</b> — لإعلامك عند انتهاء البناء.</li>
+<li><b>معرّف الإعلانات</b> — تستخدمه شبكة الإعلانات (إصدارات الإعلانات فقط).</li>
+</ul>
+<p>لا يصل التطبيق إلى جهات الاتصال ولا الكاميرا ولا الميكروفون ولا الموقع ولا الرسائل ولا سجل المكالمات.</p>
+
+<h2>٦. الاحتفاظ والحذف</h2>
+<ul>
+<li><b>بيانات الجهاز:</b> تبقى حتى تحذفها أو تزيل التطبيق. الملفات التي تحذفها داخل التطبيق تبقى في سلة المحذوفات 3 أيام.</li>
+<li><b>بيانات المزامنة السحابية:</b> تبقى حتى تحذف حسابك. <b>للحذف: الإعدادات ← المزامنة السحابية ← «حذف الحساب والبيانات السحابية»</b>، أو اطلب الحذف من <a href="delete-account.html">صفحة الحذف</a> دون فتح التطبيق. نحذف الحساب وبياناته في Firestore، وقد تحتفظ Google بنسخ احتياطية قصيرة المدة لفترة محدودة.</li>
+<li><b>بيانات GitHub وStart.io</b> تحتفظ بها هاتان الشركتان وفق سياستيهما.</li>
+</ul>
+
+<h2>٧. الأمان</h2>
+<p>كل الاتصالات عبر HTTPS. الوصول السحابي مقيّد بقواعد أمان بحيث يقرأ كل مستخدم بياناته فقط. لا توجد طريقة تخزين آمنة تمامًا؛ أبقِ جهازك مقفلًا واستخدم Token بأقل صلاحية (<code>repo</code>).</p>
+
+<h2>٨. الأطفال</h2>
+<p>التطبيق غير موجّه للأطفال دون 13 عامًا (أو الحد الأدنى للسن في بلدك) ولا نجمع بياناتهم عمدًا.</p>
+
+<h2>٩. حقوقك</h2>
+<p>بحسب مكان إقامتك (مثل GDPR في الاتحاد الأوروبي/بريطانيا) قد يحق لك الوصول إلى بياناتك أو تصحيحها أو حذفها أو تصديرها أو الاعتراض على معالجتها. استخدم الحذف من التطبيق أو راسل <a href="mailto:PUT-YOUR-EMAIL-HERE">PUT-YOUR-EMAIL-HERE</a>.</p>
+
+<h2>١٠. التغييرات</h2>
+<p>إذا تغيّرت هذه السياسة سنحدّث التاريخ أعلاه، وللتغييرات الجوهرية سنخطرك داخل التطبيق.</p>
+</section>
+</main></body></html>
