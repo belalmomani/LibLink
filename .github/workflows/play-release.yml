@@ -11,15 +11,13 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.11.1 }
-      - name: Decode upload keystore
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
       - name: Build AAB
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
-          UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
-          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          UPLOAD_KEYSTORE_PATH: ${{ github.workspace }}/app/liblink.keystore
+          UPLOAD_KEYSTORE_PASSWORD: liblink123
           UPLOAD_KEY_ALIAS: liblink
-          UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          UPLOAD_KEY_PASSWORD: liblink123
         run: gradle :app:bundlePlay
       - uses: actions/upload-artifact@v4
         with:

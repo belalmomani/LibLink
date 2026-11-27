@@ -105,18 +105,6 @@ fun LibLinkRoot(
         }
     }
 
-    // أول تشغيل بإعلانات: سؤال عن الإعلانات المخصّصة (قابل للتغيير لاحقًا من الإعدادات)
-    var consent by remember { mutableIntStateOf(com.liblink.app.AdsConsent.state(ctx)) }
-    if (consent == -1 && com.liblink.app.LibLinkApp.adsEnabled(ctx.getString(R.string.start_io_app_id))) {
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.ads_consent_title)) },
-            text = { Text(stringResource(R.string.ads_consent_text)) },
-            confirmButton = { TextButton({ com.liblink.app.AdsConsent.set(ctx, true); consent = 1 }) { Text(stringResource(R.string.ads_consent_allow)) } },
-            dismissButton = { TextButton({ com.liblink.app.AdsConsent.set(ctx, false); consent = 0 }) { Text(stringResource(R.string.ads_consent_deny)) } }
-        )
-    }
-
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             projects = remember(version) { repo.projects() },

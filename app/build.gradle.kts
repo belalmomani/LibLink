@@ -40,16 +40,6 @@ android {
             keyAlias = "liblink"
             keyPassword = "liblink123"
         }
-        // مفتاح الرفع إلى Google Play: يُقرأ من أسرار GitHub عبر متغيرات البيئة ولا يُكتب في الملف
-        create("upload") {
-            val ks = System.getenv("UPLOAD_KEYSTORE_PATH")
-            if (ks != null) {
-                storeFile = file(ks)
-                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
-                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
-            }
-        }
     }
     buildTypes {
         getByName("debug") { signingConfig = signingConfigs.getByName("liblink") }
@@ -58,7 +48,7 @@ android {
         create("play") {
             initWith(getByName("release"))
             buildConfigField("boolean", "PLAY", "true")
-            signingConfig = signingConfigs.getByName("upload")
+            signingConfig = signingConfigs.getByName("liblink") // مفتاح الرفع إلى Play = نفس مفتاح المشروع
             matchingFallbacks += listOf("release")
         }
     }
