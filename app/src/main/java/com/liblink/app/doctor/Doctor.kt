@@ -386,7 +386,7 @@ object Doctor {
     suspend fun apply(ctx: Context, project: Project, repo: ProjectRepository, fix: Fix): String =
         withContext(Dispatchers.IO) {
             val dir = File(project.path)
-            val gm = GitManager(repo.credentials())
+            val gm = GitManager(repo.credentialsFor(project.remoteUrl))
             when (fix.kind) {
                 FixKind.REPAIR_REPO -> repairMessage(ctx, gm.repair(dir, fix.arg.ifBlank { project.remoteUrl.trim() }))
                 FixKind.RESET_GIT -> {

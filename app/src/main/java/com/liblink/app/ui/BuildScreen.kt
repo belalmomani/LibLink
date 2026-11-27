@@ -58,6 +58,15 @@ internal fun fmtTime(iso: String): String = runCatching {
 
 // تثبيت APK عبر FileProvider بعد التأكد من إذن التثبيت من مصادر غير معروفة
 internal fun installApk(ctx: Context, apk: File): String? {
+    // نسخة Google Play لا تحمل صلاحية تثبيت الحزم: نشارك ملف الـ APK ليفتحه المستخدم بتطبيق الملفات
+    if (com.liblink.app.BuildConfig.PLAY) {
+        val shareUri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", apk)
+        ctx.startActivity(Intent.createChooser(
+            Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, shareUri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), apk.name
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return ctx.getString(R.string.play_apk_shared)
+    }
     if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
         ctx.startActivity(
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
@@ -80,7 +89,7 @@ fun BuildScreen(project: Project, repo: ProjectRepository, onBack: () -> Unit, o
     val clipboard = LocalClipboardManager.current
     val dir = remember(project.path) { File(project.path) }
     val parsed = remember(project.remoteUrl) { GitHubApi.parse(project.remoteUrl) }
-    val token = remember { repo.credentials().token }
+    val token = remember(parsed) { repo.tokenForOwner(parsed?.first.orEmpty()) }
     val store = remember { ReleaseStore(ctx) } // سجل الإصدارات
 
     var workflow by remember { mutableStateOf(repo.workflow(project.id)) }

@@ -87,7 +87,7 @@ fun ProjectScreen(
     fun op(block: suspend (GitManager) -> String) {
         scope.launch {
             busy = true
-            log = try { block(GitManager(repo.credentials())) } catch (e: Exception) { err(e) }
+            log = try { block(GitManager(repo.credentialsFor(project.remoteUrl))) } catch (e: Exception) { err(e) }
             busy = false
         }
     }
@@ -96,7 +96,7 @@ fun ProjectScreen(
     fun opDlg(block: suspend (GitManager) -> Dlg) {
         scope.launch {
             busy = true
-            try { dlg = block(GitManager(repo.credentials())) } catch (e: Exception) { log = err(e) }
+            try { dlg = block(GitManager(repo.credentialsFor(project.remoteUrl))) } catch (e: Exception) { log = err(e) }
             busy = false
         }
     }

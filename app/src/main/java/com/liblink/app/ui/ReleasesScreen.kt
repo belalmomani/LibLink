@@ -42,7 +42,7 @@ fun ReleasesScreen(project: Project, repo: ProjectRepository, onBack: () -> Unit
     val clipboard = LocalClipboardManager.current
     val store = remember { ReleaseStore(ctx) }
     val parsed = remember(project.remoteUrl) { GitHubApi.parse(project.remoteUrl) }
-    val token = remember { repo.credentials().token }
+    val token = remember(parsed) { repo.tokenForOwner(parsed?.first.orEmpty()) }
     var tick by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }

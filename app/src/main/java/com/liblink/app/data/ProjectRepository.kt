@@ -54,7 +54,7 @@ class ProjectRepository(context: Context) {
     fun setWorkflow(id: String, file: String) = prefs.edit().putString("wf_$id", file).apply()
 
     // إعلانات Start.io التجريبية (تُطبَّق عند إعادة تشغيل التطبيق)
-    fun testAds(): Boolean = prefs.getBoolean("test_ads", true)
+    fun testAds(): Boolean = prefs.getBoolean("test_ads", !com.liblink.app.BuildConfig.PLAY)
     fun setTestAds(v: Boolean) { prefs.edit().putBoolean("test_ads", v).apply(); settingsChanged() }
 
     // ترقيم تلقائي لرسائل الـ Commit: v1 ثم v1.1 ثم v1.2 ...
@@ -205,6 +205,16 @@ class ProjectRepository(context: Context) {
         val list = rawAccounts().map { if (it.user.equals(cur.user, true) && cur.token.isNotBlank()) cur else it }.toMutableList()
         if (cur.user.isNotBlank() && cur.token.isNotBlank() && list.none { it.user.equals(cur.user, true) }) list.add(0, cur)
         return list
+    }
+
+    // Token الحساب صاحب المستودع (للتعامل مع عدة حسابات)، وإلا Token الحساب النشط
+    fun tokenForOwner(owner: String): String =
+        accounts().firstOrNull { it.user.equals(owner, true) && it.token.isNotBlank() }?.token ?: credentials().token
+
+    // بيانات الحساب المناسب لمستودع: الحساب الذي يملكه (من رابطه)، وإلا الحساب النشط
+    fun credentialsFor(remoteUrl: String): Credentials {
+        val owner = com.liblink.app.network.GitHubApi.parse(remoteUrl)?.first
+        return owner?.let { o -> accounts().firstOrNull { it.user.equals(o, true) && it.token.isNotBlank() } } ?: credentials()
     }
 
     fun addAccount(c: Credentials) = saveAccounts(accounts().filterNot { it.user.equals(c.user, true) } + c)

@@ -21,7 +21,7 @@ class BuildWatchWorker(private val ctx: Context, params: WorkerParameters) : Cor
         val wf = inputData.getString("workflow") ?: return Result.success()
         val since = inputData.getLong("since", 0L)
         val attempt = inputData.getInt("attempt", 0)
-        val token = ProjectRepository(ctx).credentials().token
+        val token = ProjectRepository(ctx).tokenForOwner(owner)
         if (token.isBlank()) return Result.success()
 
         val api = GitHubApi(token)

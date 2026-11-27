@@ -3,6 +3,7 @@ package com.liblink.app
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private var openBuild by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge() // أندرويد 15+ يفرضها؛ نفعّلها صراحة لتتطابق كل الإصدارات
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent) // لا نعيد المعالجة عند تدوير الشاشة
         setContent {

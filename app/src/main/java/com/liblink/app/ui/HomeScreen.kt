@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.liblink.app.R
+import com.liblink.app.data.Credentials
 import com.liblink.app.data.Project
 import com.liblink.app.git.GitManager
 import com.liblink.app.git.RepoSummary
@@ -61,7 +62,11 @@ fun HomeScreen(
     cloudCount: Int,
     onCloud: () -> Unit,
     onOpen: (String) -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    accounts: List<Credentials> = emptyList(),
+    activeUser: String = "",
+    onSwitchAccount: (String) -> Unit = {},
+    onAccounts: () -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(Filter.ALL) }
@@ -106,6 +111,22 @@ fun HomeScreen(
         bottomBar = { AdBanner(Modifier.fillMaxWidth().navigationBarsPadding()) }
     ) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp)) {
+            // شريط الحساب النشط: تبديل سريع بين الحسابات دون الدخول إلى الإعدادات
+            if (accounts.isNotEmpty()) {
+                val act = accounts.firstOrNull { it.user.equals(activeUser, true) }
+                Text("\uD83D\uDC64 " + stringResource(R.string.acc_bar_active, act?.user ?: "—") +
+                    (if (!act?.authorEmail.isNullOrBlank()) "  ·  " + act!!.authorEmail else ""),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    items(accounts) { a ->
+                        FilterChip(selected = a.user.equals(activeUser, true),
+                            onClick = { if (!a.user.equals(activeUser, true)) onSwitchAccount(a.user) },
+                            label = { Text(a.user) })
+                    }
+                    item { AssistChip(onClick = onAccounts, label = { Text("+  " + stringResource(R.string.acc_bar_manage)) }) }
+                }
+            }
             // مشاريع أجهزتك الأخرى (اسم وعنوان فقط)
             if (cloudCount > 0) {
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp).clickable { onCloud() },

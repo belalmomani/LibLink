@@ -39,6 +39,8 @@ fun SyncCard(repo: ProjectRepository) {
     var tokenSync by remember { mutableStateOf(repo.tokenSync()) }
     var askPass by remember { mutableStateOf(false) }
     var confirmOut by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var askDeletePass by remember { mutableStateOf(false) }
     var confirmUndo by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<SyncManager.Preview?>(null) }
     val undoAt = remember(tick, SyncManager.changeCount) { lib.preSyncAt() }
@@ -139,6 +141,10 @@ fun SyncCard(repo: ProjectRepository) {
             TextButton(enabled = !busy, onClick = { confirmOut = true }) {
                 Text(stringResource(R.string.sync_signout), color = MaterialTheme.colorScheme.error)
             }
+            // حذف الحساب وكل بياناته السحابية (بيانات هذا الجهاز تبقى)
+            TextButton(enabled = !busy, onClick = { confirmDelete = true }) {
+                Text(stringResource(R.string.acct_delete), color = MaterialTheme.colorScheme.error)
+            }
         }
         Busy(busy)
         if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall)
@@ -199,6 +205,26 @@ fun SyncCard(repo: ProjectRepository) {
                 repo.undoPreSyncSettings()
                 msg = ctx.getString(R.string.sync_undone, n); tick++
             }, onDismiss = { confirmUndo = false })
+    }
+    if (confirmDelete) {
+        ConfirmDialog(stringResource(R.string.acct_delete), stringResource(R.string.acct_delete_confirm),
+            onConfirm = { confirmDelete = false; askDeletePass = true },
+            onDismiss = { confirmDelete = false })
+    }
+    if (askDeletePass) {
+        FieldsDialog(stringResource(R.string.acct_delete), listOf(stringResource(R.string.acct_delete_pass)), listOf(""),
+            onConfirm = { v ->
+                askDeletePass = false
+                scope.launch {
+                    busy = true
+                    msg = try {
+                        SyncManager.deleteAccount(v[0])
+                        repo.setSyncApproved(false); repo.setTokenSync(false); repo.setSyncPassphrase(""); tokenSync = false
+                        ctx.getString(R.string.acct_deleted)
+                    } catch (e: Exception) { SyncManager.describe(ctx, e) }
+                    tick++; busy = false
+                }
+            }, onDismiss = { askDeletePass = false })
     }
     if (confirmOut) {
         ConfirmDialog(stringResource(R.string.sync_signout), stringResource(R.string.sync_signout_confirm),

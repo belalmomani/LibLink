@@ -43,7 +43,7 @@ fun BranchesScreen(project: Project, repo: ProjectRepository, onBack: () -> Unit
     fun run(ok: String, block: suspend (GitManager) -> Unit) {
         scope.launch {
             busy = true
-            msg = try { block(GitManager(repo.credentials())); repo.markUpdated(project.id); tick++; ok }
+            msg = try { block(GitManager(repo.credentialsFor(project.remoteUrl))); repo.markUpdated(project.id); tick++; ok }
             catch (e: Exception) { ctx.getString(R.string.error_prefix, e.message ?: e.toString()) }
             busy = false
         }

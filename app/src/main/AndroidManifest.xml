@@ -10,17 +10,19 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <!-- تثبيت ملف APK الذي يُبنى على GitHub -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- معرّف الإعلانات (مطلوب لإعلانات Start.io على أندرويد 13+) -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <!-- إشعار انتهاء البناء (أندرويد 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".LibLinkApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:requestLegacyExternalStorage="true"
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.LibLink">
 

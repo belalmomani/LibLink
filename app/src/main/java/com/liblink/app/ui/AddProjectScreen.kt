@@ -137,8 +137,10 @@ fun AddProjectScreen(
             StepCard(stringResource(R.string.storage_location)) {
                 Row { RadioButton(mode == StorageMode.ORGANIZED, { mode = StorageMode.ORGANIZED })
                     Text(stringResource(R.string.storage_organized), Modifier.align(Alignment.CenterVertically)) }
+                if (!com.liblink.app.BuildConfig.PLAY) {
                 Row { RadioButton(mode == StorageMode.MANUAL, { mode = StorageMode.MANUAL })
                     Text(stringResource(R.string.storage_manual), Modifier.align(Alignment.CenterVertically)) }
+                }
 
                 if (mode == StorageMode.ORGANIZED) {
                     Text(stringResource(R.string.organized_note), style = MaterialTheme.typography.bodySmall)
@@ -150,7 +152,7 @@ fun AddProjectScreen(
                     }) { Text(stringResource(R.string.choose_folder)) }
                     parent?.let { Text(stringResource(R.string.folder_selected, it), style = MaterialTheme.typography.bodySmall) }
                 }
-                if (!access) {
+                if (!access && !com.liblink.app.BuildConfig.PLAY) {
                     OutlinedButton(onClick = { requestAccess() }) { Text(stringResource(R.string.grant)) }
                 }
                 // عرض مجلد المشروع المستقل الناتج

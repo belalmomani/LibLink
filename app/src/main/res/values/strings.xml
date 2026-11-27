@@ -739,4 +739,16 @@
     <string name="act_del_result">Deleted %1$d, failed %2$d.</string>
     <string name="acc_group">Group by account</string>
     <string name="acc_refresh">Refresh</string>
+    <string name="acc_bar_active">Active account: %1$s</string>
+    <string name="acc_bar_manage">Manage</string>
+    <string name="play_apk_shared">The APK was shared. Open it with your file manager. (Installing apps directly is not available in the Google Play version.)</string>
+    <string name="acct_delete">Delete account and cloud data</string>
+    <string name="acct_delete_confirm">This permanently deletes your cloud-sync account and everything stored for it in the cloud (library, projects list, settings, and the encrypted token if you enabled it). Data on this device stays. This cannot be undone.</string>
+    <string name="acct_delete_pass">Account password</string>
+    <string name="acct_deleted">Your account and cloud data were deleted.</string>
+    <string name="ads_consent_title">Personalized ads</string>
+    <string name="ads_consent_text">LibLink shows ads from Start.io. May Start.io use your advertising ID and approximate location to personalize ads? If you decline, you still see ads, but not personalized. You can change this anytime in Settings.</string>
+    <string name="ads_consent_allow">Allow</string>
+    <string name="ads_consent_deny">Do not allow</string>
+    <string name="ads_consent_setting">Personalized ads</string>
 </resources>

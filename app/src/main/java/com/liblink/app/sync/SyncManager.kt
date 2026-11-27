@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.os.LocaleListCompat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -86,6 +87,20 @@ object SyncManager {
 
     suspend fun resetPassword(email: String) {
         FirebaseAuth.getInstance().sendPasswordResetEmail(email.trim()).await()
+    }
+
+    // حذف الحساب وبياناته نهائيًا (مطلوب في Google Play): يعيد التحقق بكلمة السر، يحذف مستندات المزامنة من Firestore، ثم حساب Firebase
+    suspend fun deleteAccount(password: String) {
+        val auth = FirebaseAuth.getInstance()
+        val user = auth.currentUser ?: throw IllegalStateException("not signed in")
+        val mail = user.email ?: throw IllegalStateException("no email")
+        user.reauthenticate(EmailAuthProvider.getCredential(mail, password)).await()
+        pending?.cancel()
+        val db = FirebaseFirestore.getInstance()
+        val col = db.collection("users").document(user.uid).collection("sync")
+        for (d in col.get().await().documents) d.reference.delete().await()
+        runCatching { db.collection("users").document(user.uid).delete().await() }
+        user.delete().await()
     }
 
     fun signOut() { runCatching { FirebaseAuth.getInstance().signOut() } }

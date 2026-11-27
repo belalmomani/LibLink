@@ -14,18 +14,20 @@ if (hasFirebase) {
 
 android {
     namespace = "com.liblink.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.liblink.app"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
         // دعم العربية والإنجليزية فقط
         resourceConfigurations += listOf("ar", "en")
         // لعرض حالة Firebase داخل الإعدادات
         buildConfigField("boolean", "HAS_FIREBASE", hasFirebase.toString())
+        // نسخة Google Play تغيّر هذه القيمة إلى true (انظر buildTypes.play)
+        buildConfigField("boolean", "PLAY", "false")
     }
 
     // مفتاح توقيع ثابت: يسمح بتحديث التطبيق فوق النسخة القديمة دون حذفها
@@ -38,10 +40,27 @@ android {
             keyAlias = "liblink"
             keyPassword = "liblink123"
         }
+        // مفتاح الرفع إلى Google Play: يُقرأ من أسرار GitHub عبر متغيرات البيئة ولا يُكتب في الملف
+        create("upload") {
+            val ks = System.getenv("UPLOAD_KEYSTORE_PATH")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         getByName("debug") { signingConfig = signingConfigs.getByName("liblink") }
         getByName("release") { signingConfig = signingConfigs.getByName("liblink") }
+        // نسخة Google Play (حزمة AAB): بدون صلاحيات التخزين الكامل وتثبيت الحزم، وتوقّع بمفتاح الرفع
+        create("play") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "PLAY", "true")
+            signingConfig = signingConfigs.getByName("upload")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {
@@ -92,6 +111,5 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
-    implementation("com.google.firebase:firebase-analytics")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 }

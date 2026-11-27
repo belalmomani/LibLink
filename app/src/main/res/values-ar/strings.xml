@@ -739,4 +739,16 @@
     <string name="act_del_result">حُذف %1$d، وفشل %2$d.</string>
     <string name="acc_group">تجميع حسب الحساب</string>
     <string name="acc_refresh">تحديث</string>
+    <string name="acc_bar_active">الحساب النشط: %1$s</string>
+    <string name="acc_bar_manage">إدارة</string>
+    <string name="play_apk_shared">تمت مشاركة ملف APK. افتحه بتطبيق الملفات. (التثبيت المباشر غير متاح في نسخة Google Play.)</string>
+    <string name="acct_delete">حذف الحساب والبيانات السحابية</string>
+    <string name="acct_delete_confirm">سيُحذف نهائيًا حساب المزامنة السحابية وكل ما حُفظ له في السحابة (المكتبة وقائمة المشاريع والإعدادات والـ Token المشفّر إن فعّلته). بيانات هذا الجهاز تبقى. لا يمكن التراجع.</string>
+    <string name="acct_delete_pass">كلمة سر الحساب</string>
+    <string name="acct_deleted">تم حذف حسابك وبياناتك السحابية.</string>
+    <string name="ads_consent_title">الإعلانات المخصّصة</string>
+    <string name="ads_consent_text">يعرض LibLink إعلانات من Start.io. هل تسمح لـ Start.io باستخدام معرّف الإعلانات وموقعك التقريبي لتخصيص الإعلانات؟ إن رفضت ستظهر الإعلانات لكن غير مخصّصة. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
+    <string name="ads_consent_allow">أسمح</string>
+    <string name="ads_consent_deny">لا أسمح</string>
+    <string name="ads_consent_setting">الإعلانات المخصّصة</string>
 </resources>

@@ -49,7 +49,8 @@ object ProjectStorage {
     }
 
     fun hasAllFilesAccess(ctx: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
+        if (com.liblink.app.BuildConfig.PLAY) false
+        else if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
             PackageManager.PERMISSION_GRANTED
 

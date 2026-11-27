@@ -85,12 +85,22 @@ fun SettingsScreen(repo: ProjectRepository, onBack: () -> Unit, onTrash: () -> U
                 Text(stringResource(if (BuildConfig.HAS_FIREBASE) R.string.firebase_on else R.string.firebase_off))
                 val adsOn = LibLinkApp.adsEnabled(stringResource(R.string.start_io_app_id))
                 Text(stringResource(if (adsOn) R.string.ads_on else R.string.ads_off))
+                if (adsOn) {
+                    val appCtx = androidx.compose.ui.platform.LocalContext.current
+                    var pas by remember { mutableStateOf(com.liblink.app.AdsConsent.state(appCtx) == 1) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.ads_consent_setting), Modifier.weight(1f))
+                        Switch(checked = pas, onCheckedChange = { pas = it; com.liblink.app.AdsConsent.set(appCtx, it) })
+                    }
+                }
                 // إعلانات تجريبية: تتأكد بها أن الربط يعمل (تُطبَّق بعد إعادة تشغيل التطبيق)
+                if (!BuildConfig.PLAY) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.test_ads), Modifier.weight(1f))
                     Switch(checked = testAds, onCheckedChange = { testAds = it; repo.setTestAds(it) })
                 }
                 Text(stringResource(R.string.test_ads_note), style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }
